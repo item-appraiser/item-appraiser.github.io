@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v14）。 */
-var CACHE_NAME = "item-appraiser-pwa-v14";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v15）。 */
+var CACHE_NAME = "item-appraiser-pwa-v15";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -25,28 +25,22 @@ var CORE_ASSETS = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.has(CACHE_NAME).then(function (cacheExisted) {
-    return caches.open(CACHE_NAME).then(function (cache) {
-      var indexOk = false;
-      return Promise.all(CORE_ASSETS.map(function (asset) {
-        var req = new Request(asset, { cache: "reload" });
-        return fetch(req).then(function (res) {
-          if (res && res.ok) {
-            return cache.put(asset, res).then(function () {
-              if (asset === "./index.html") indexOk = true;
-            });
-          }
-          return undefined;
-        }).catch(function () { return undefined; });
-      })).then(function () {
-        if (!indexOk) {
-          var cleanup = cacheExisted ? Promise.resolve() : caches.delete(CACHE_NAME);
-          return cleanup.then(function () { throw new Error("index.html precache failed"); });
-        }
-        return self.skipWaiting();
+    // 全資産を取得してからまとめて入れる。index.html が取れなければ
+    // 何も書き換えずに失敗し、旧indexと新資産が混ざらないようにする
+    Promise.all(CORE_ASSETS.map(function (asset) {
+      var req = new Request(asset, { cache: "reload" });
+      return fetch(req).then(function (res) {
+        return res && res.ok ? { asset: asset, res: res } : null;
+      }).catch(function () { return null; });
+    })).then(function (fetched) {
+      var indexEntry = fetched.filter(function (e) { return e && e.asset === "./index.html"; })[0];
+      if (!indexEntry) throw new Error("index.html precache failed");
+      return caches.open(CACHE_NAME).then(function (cache) {
+        return Promise.all(fetched.filter(Boolean).map(function (e) {
+          return cache.put(e.asset, e.res);
+        }));
       });
-    });
-    })
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -97,7 +91,7 @@ self.addEventListener("fetch", function (event) {
   if (!sameOrigin && !isFontUrl(url)) return;
 
   var key = sameOrigin ? canonicalKey(url) : url.href;
-  var isHtml = sameOrigin && /\.html$/.test(new URL(key).pathname);
+  var isHtml = sameOrigin && isAppPath(url.pathname);
   var knownPaths = CORE_ASSETS.map(function (asset) {
     return new URL(asset, self.registration.scope).pathname;
   });
