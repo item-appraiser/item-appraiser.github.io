@@ -2,8 +2,9 @@
    方針：同一オリジンの GET（ページ・マニフェスト・アイコン・ogp）と
    Google Fonts だけを扱う。その他のクロスオリジン通信には触らない。
    ・HTML（index）はキャッシュ即返し＋裏側で再検証して更新する。
-   ・アイコン・ogp・manifest・フォントはキャッシュ優先で、裏側の再取得はしない
-     （版が変われば CACHE_NAME の更新で取り直される）。
+   ・アイコン・ogp・manifestはキャッシュ優先（版が変われば CACHE_NAME の
+     更新で取り直される）。フォントはキャッシュ即返し＋裏側で再検証する。
+   ・未知の同一オリジンGETはキャッシュせず素通しし、失敗時はエラー応答にする。
    ・install は index.html の取得に失敗したら失敗扱いにし、新SWを有効化しない。
      旧SW・旧キャッシュがそのまま残るので、オフラインで開ける旧版を失わない。
      index 以外の資産は1件失敗しても install を止めない。
@@ -11,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v8）。 */
-var CACHE_NAME = "item-appraiser-pwa-v8";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v9）。 */
+var CACHE_NAME = "item-appraiser-pwa-v9";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -97,6 +98,14 @@ self.addEventListener("fetch", function (event) {
 
   var key = sameOrigin ? canonicalKey(url) : url.href;
   var isHtml = sameOrigin && /\.html$/.test(new URL(key).pathname);
+  var knownPaths = CORE_ASSETS.map(function (asset) {
+    return new URL(asset, self.registration.scope).pathname;
+  });
+  var isKnownAsset = sameOrigin && knownPaths.indexOf(url.pathname) !== -1;
+  if (sameOrigin && !isHtml && !isKnownAsset) {
+    event.respondWith(fetch(req).catch(function () { return Response.error(); }));
+    return;
+  }
 
   function fetchAndCache() {
     var opts;
@@ -114,9 +123,9 @@ self.addEventListener("fetch", function (event) {
   }
 
   event.respondWith(
-    caches.open(CACHE_NAME).then(function (cache) { return cache.match(key); }).then(function (cached) {
+    caches.open(CACHE_NAME).then(function (cache) { return cache.match(key); }).catch(function () { return undefined; }).then(function (cached) {
       if (cached) {
-        if (isHtml) {
+        if (isHtml || isFontUrl(url)) {
           event.waitUntil(fetchAndCache().then(function () {}, function () {}));
         }
         return cached;
