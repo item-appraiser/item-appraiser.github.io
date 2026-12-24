@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v10）。 */
-var CACHE_NAME = "item-appraiser-pwa-v10";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v11）。 */
+var CACHE_NAME = "item-appraiser-pwa-v11";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -97,7 +97,9 @@ self.addEventListener("fetch", function (event) {
   if (!sameOrigin && !isFontUrl(url)) return;
 
   var key = sameOrigin ? canonicalKey(url) : url.href;
-  var isHtml = sameOrigin && /\.html$/.test(new URL(key).pathname);
+  // HTMLとしてキャッシュするのはアプリ本体（scope配下の index）だけ。
+  // 未知の .html パスは冒頭の方針通りキャッシュせず素通しする。
+  var isHtml = sameOrigin && isAppPath(url.pathname);
   var knownPaths = CORE_ASSETS.map(function (asset) {
     return new URL(asset, self.registration.scope).pathname;
   });
