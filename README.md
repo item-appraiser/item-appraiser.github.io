@@ -19,14 +19,14 @@
 ## 更新するとき
 
 - `index.html` と `sw.js` と `manifest.webmanifest` は同じコミットで同時に再アップロードする（`sw.js` だけ先に上げると新Service Workerが旧 `index.html` をキャッシュし、旧版が固定されることがあります）。アイコンや `ogp.png` は変更した場合のみ
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`item-appraiser-pwa-v21`、ゲーム表示は β版 ver.0.42）。上げないと古いキャッシュが表示され続けることがあります
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`item-appraiser-pwa-v22`、ゲーム表示は β版 ver.0.43）。上げないと古いキャッシュが表示され続けることがあります
 - 更新が検知されると「新しいバージョンがあります」バナーが表示され、再読み込みで新版になります。「あとで」で閉じたあとは30分間再表示されず、その後に再表示されます
 - セーブ形式は本体と共通です。ゲーム側の更新でセーブの移行処理が入っているため、既存の進行はそのまま引き継がれます（壊れたセーブを初期状態で上書きしない作りになっています）
 
 ## ファイル構成
 
 - `index.html` … ゲーム本体（JS/CSS/3D/BGM同梱の自己完結ページ。PWA用のService Worker登録＋更新バナーの差し込みブロック `<!-- PWA:BEGIN (item-appraiser) -->`〜`<!-- PWA:END (item-appraiser) -->` を含む）
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `item-appraiser-pwa-v21`。Google Fonts以外のクロスオリジンはキャッシュしません）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `item-appraiser-pwa-v22`。Google Fonts以外のクロスオリジンはキャッシュしません）
 - `manifest.webmanifest` … PWAマニフェスト
 - `icon-192.png` / `icon-512.png` / `apple-touch-icon.png` … アプリアイコン
 - `ogp.png` … OGP／Twitterカード用画像（1200×630）
