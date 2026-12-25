@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v25）。 */
-var CACHE_NAME = "item-appraiser-pwa-v25";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v26）。 */
+var CACHE_NAME = "item-appraiser-pwa-v26";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -36,9 +36,19 @@ self.addEventListener("install", function (event) {
       var indexEntry = fetched.filter(function (e) { return e && e.asset === "./index.html"; })[0];
       if (!indexEntry) throw new Error("index.html precache failed");
       return caches.open(CACHE_NAME).then(function (cache) {
-        return Promise.all(fetched.filter(Boolean).map(function (e) {
-          return cache.put(e.asset, e.res);
-        }));
+        // index.html の書き込み失敗だけは install 失敗にする（新版として
+        // 有効化しない）。それ以外の資産は1件書き込めなくても止めず、
+        // 後から通常の取得で補う（取得失敗の許容と揃える）。
+        return cache.put(indexEntry.asset, indexEntry.res).then(function () {
+          return Promise.all(fetched.filter(function (e) {
+            return e && e.asset !== "./index.html";
+          }).map(function (e) {
+            return cache.put(e.asset, e.res).catch(function () { return undefined; });
+          }));
+        }, function (err) {
+          // 書きかけの新キャッシュを消し、旧SW・旧キャッシュだけを残す
+          return caches.delete(CACHE_NAME).then(function () { throw err; });
+        });
       });
     }).then(function () { return self.skipWaiting(); })
   );
