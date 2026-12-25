@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v27）。 */
-var CACHE_NAME = "item-appraiser-pwa-v27";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v28）。 */
+var CACHE_NAME = "item-appraiser-pwa-v28";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -37,7 +37,11 @@ self.addEventListener("install", function (event) {
       if (!indexEntry) throw new Error("index.html precache failed");
       return caches.open(CACHE_NAME).then(function (cache) {
         return Promise.all(fetched.filter(Boolean).map(function (e) {
-          return cache.put(e.asset, e.res);
+          var put = cache.put(e.asset, e.res);
+          // index.html の保存失敗だけは install を失敗させる（旧版を守る）。
+          // それ以外の資産は保存に失敗しても install を止めない
+          // （容量不足等で新版へ進めなくなるのを防ぐ。β0.47の修正の再発防止）。
+          return e.asset === "./index.html" ? put : put.catch(function () { return undefined; });
         }));
       });
     }).then(function () { return self.skipWaiting(); })
