@@ -13,7 +13,7 @@
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
    ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v29）。 */
-var CACHE_NAME = "item-appraiser-pwa-v29";
+var CACHE_NAME = "item-appraiser-pwa-v30";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
