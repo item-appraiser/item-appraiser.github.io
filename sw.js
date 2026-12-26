@@ -1,6 +1,3 @@
-/* 正本: 公開パッケージ (~/workspace/github-upload/item-appraiser/sw.js) は
-   このファイルをそのままコピーし、CACHE_NAME の版数だけ上げること。
-   手作業で書き直すと修正が消える（β0.48で再発した）。 */
 /* アイテム鑑定士で成り上がる 公開版 Service Worker
    方針：同一オリジンの GET（ページ・マニフェスト・アイコン・ogp）と
    Google Fonts だけを扱う。その他のクロスオリジン通信には触らない。
@@ -15,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v29）。 */
-var CACHE_NAME = "item-appraiser-pwa-v34";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v35）。 */
+var CACHE_NAME = "item-appraiser-pwa-v35";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -24,6 +21,24 @@ var CORE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png"
+];
+/* 3Dモデルはプリキャッシュしない。鑑定で出た品目だけ取得し、
+   取得できたものは実行時キャッシュに残す（次回からオフラインでも表示）。
+   未取得のままオフラインならゲーム側が手続き生成モデルで表示する。 */
+var MODEL_ASSETS = [
+  "./chalice-dnv57sps.glb",
+  "./sword-f4knhpcv.glb",
+  "./shield-wv3xbbsa.glb",
+  "./helmet-b8wpgtt4.glb",
+  "./bow-65eamf4q.glb",
+  "./ring-pfcsevrf.glb",
+  "./gem-v97f56q2.glb",
+  "./coin-qngh41t5.glb",
+  "./necklace-c1x1jh22.glb",
+  "./staff-z15x49ct.glb",
+  "./pocketwatch-28ssfk7e.glb",
+  "./crown-7dwe12e1.glb",
+  "./armor-ppw67tfb.glb"
 ];
 
 self.addEventListener("install", function (event) {
@@ -43,7 +58,7 @@ self.addEventListener("install", function (event) {
           var put = cache.put(e.asset, e.res);
           // index.html の保存失敗だけは install を失敗させる（旧版を守る）。
           // それ以外の資産は保存に失敗しても install を止めない
-          // （容量不足等で新版へ進めなくなるのを防ぐ。β0.47の修正の再発防止）。
+          // （容量不足等で新版へ進めなくなるのを防ぐ。正本 sw.js と同じ）
           return e.asset === "./index.html" ? put : put.catch(function () { return undefined; });
         }));
       });
@@ -101,7 +116,7 @@ self.addEventListener("fetch", function (event) {
 
   var key = sameOrigin ? canonicalKey(url) : url.href;
   var isHtml = sameOrigin && isAppPath(url.pathname);
-  var knownPaths = CORE_ASSETS.map(function (asset) {
+  var knownPaths = CORE_ASSETS.concat(MODEL_ASSETS).map(function (asset) {
     return new URL(asset, self.registration.scope).pathname;
   });
   var isKnownAsset = sameOrigin && knownPaths.indexOf(url.pathname) !== -1;
@@ -113,7 +128,7 @@ self.addEventListener("fetch", function (event) {
   function fetchAndCache() {
     // navigate モードのリクエストに cache 指定を付けると TypeError になるため、
     // HTML 再検証は正規キーへの通常リクエストで行う（キャッシュ消去後でも
-    // オンラインなら開けるように）
+    // オンラインなら開けるように。正本 sw.js と同じ）
     var fetchPromise = isHtml
       ? fetch(key, { cache: "no-cache", credentials: "same-origin" })
       : fetch(req, isFontUrl(url) ? { mode: "cors", credentials: "omit" } : undefined);
