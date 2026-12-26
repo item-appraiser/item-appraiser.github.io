@@ -1,3 +1,6 @@
+/* 正本: 公開パッケージ (~/workspace/github-upload/item-appraiser/sw.js) は
+   このファイルをそのままコピーし、CACHE_NAME の版数だけ上げること。
+   手作業で書き直すと修正が消える（β0.48で再発した）。 */
 /* アイテム鑑定士で成り上がる 公開版 Service Worker
    方針：同一オリジンの GET（ページ・マニフェスト・アイコン・ogp）と
    Google Fonts だけを扱う。その他のクロスオリジン通信には触らない。
@@ -13,7 +16,7 @@
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
    ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v29）。 */
-var CACHE_NAME = "item-appraiser-pwa-v31";
+var CACHE_NAME = "item-appraiser-pwa-v34";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
