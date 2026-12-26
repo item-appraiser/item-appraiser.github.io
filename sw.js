@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v38）。 */
-var CACHE_NAME = "item-appraiser-pwa-v38";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v41）。 */
+var CACHE_NAME = "item-appraiser-pwa-v41";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -38,7 +38,19 @@ var MODEL_ASSETS = [
   "./staff-z15x49ct.glb",
   "./pocketwatch-28ssfk7e.glb",
   "./crown-7dwe12e1.glb",
-  "./armor-ppw67tfb.glb"
+  "./armor-ppw67tfb.glb",
+  "./pot-68xcnkjb.glb",
+  "./dish-1ge5fnxb.glb",
+  "./lantern-4dztmyjz.glb",
+  "./stove-7zacm806.glb",
+  "./icebox-n7gazean.glb",
+  "./magicpot-4f7fsqze.glb",
+  "./lamp-4yf38hqs.glb",
+  "./washboard-s7kp5647.glb",
+  "./mirror-mpe3d1y5.glb",
+  "./hat-z42rqjmd.glb",
+  "./autobroom-zcg7r27d.glb",
+  "./washer-ax63ahyy.glb"
 ];
 
 self.addEventListener("install", function (event) {
