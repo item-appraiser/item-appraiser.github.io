@@ -13,7 +13,7 @@
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
    ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v29）。 */
-var CACHE_NAME = "item-appraiser-pwa-v30";
+var CACHE_NAME = "item-appraiser-pwa-v31";
 var CORE_ASSETS = [
   "./index.html",
   "./ogp.png",
@@ -108,10 +108,13 @@ self.addEventListener("fetch", function (event) {
   }
 
   function fetchAndCache() {
-    var opts;
-    if (isHtml) opts = { cache: "no-cache" };
-    else if (isFontUrl(url)) opts = { mode: "cors", credentials: "omit" };
-    return fetch(req, opts).then(function (res) {
+    // navigate モードのリクエストに cache 指定を付けると TypeError になるため、
+    // HTML 再検証は正規キーへの通常リクエストで行う（キャッシュ消去後でも
+    // オンラインなら開けるように）
+    var fetchPromise = isHtml
+      ? fetch(key, { cache: "no-cache", credentials: "same-origin" })
+      : fetch(req, isFontUrl(url) ? { mode: "cors", credentials: "omit" } : undefined);
+    return fetchPromise.then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
         return caches.open(CACHE_NAME).then(function (cache) {
