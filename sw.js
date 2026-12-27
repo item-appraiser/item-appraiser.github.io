@@ -12,11 +12,13 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v41）。 */
-var CACHE_NAME = "item-appraiser-pwa-v41";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v44）。 */
+var CACHE_NAME = "item-appraiser-pwa-v44";
+/* 3Dモデル専用キャッシュ（版なし）。更新で消えず、内容ハッシュ付き
+   ファイル名のため古いモデルと混ざらない。不要分は activate で掃除する */
+var MODEL_CACHE = "item-appraiser-models";
 var CORE_ASSETS = [
   "./index.html",
-  "./ogp.png",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -50,7 +52,18 @@ var MODEL_ASSETS = [
   "./mirror-mpe3d1y5.glb",
   "./hat-z42rqjmd.glb",
   "./autobroom-zcg7r27d.glb",
-  "./washer-ax63ahyy.glb"
+  "./washer-ax63ahyy.glb",
+  "./painting-7m0fccbw.glb",
+  "./grimoire-5rdebhx0.glb",
+  "./scroll-nwfkqxx5.glb",
+  "./bag-994nasxm.glb",
+  "./chair-7mfgzw8d.glb",
+  "./cloth-6npnkdvs.glb",
+  "./farmtool-4sfrz9f3.glb",
+  "./herb-ja1nkcw9.glb",
+  "./lute-pxp87qkp.glb",
+  "./sculpture-q9qsf9ae.glb",
+  "./doll-cphfhsmx.glb"
 ];
 
 self.addEventListener("install", function (event) {
@@ -59,7 +72,11 @@ self.addEventListener("install", function (event) {
     // 何も書き換えずに失敗し、旧indexと新資産が混ざらないようにする
     Promise.all(CORE_ASSETS.map(function (asset) {
       var req = new Request(asset, { cache: "reload" });
-      return fetch(req).then(function (res) {
+      // 取得が滞留したら install を止め続けない（index は失敗扱いになる）
+      var timeout = new Promise(function (_, reject) {
+        setTimeout(function () { reject(new Error("precache timeout")); }, 10000);
+      });
+      return Promise.race([fetch(req), timeout]).then(function (res) {
         return res && res.ok ? { asset: asset, res: res } : null;
       }).catch(function () { return null; });
     })).then(function (fetched) {
@@ -89,6 +106,18 @@ self.addEventListener("activate", function (event) {
           if (key !== CACHE_NAME && /^item-appraiser-pwa-v\d+$/.test(key)) return caches.delete(key);
           return undefined;
         }));
+      }).then(function () {
+        // モデルキャッシュは残し、現行版に無い旧ハッシュ分だけ掃除する
+        return caches.open(MODEL_CACHE).then(function (cache) {
+          return cache.keys().then(function (reqs) {
+            var keep = MODEL_ASSETS.map(function (asset) {
+              return new URL(asset, self.registration.scope).href;
+            });
+            return Promise.all(reqs.map(function (r) {
+              return keep.indexOf(r.url) === -1 ? cache.delete(r) : undefined;
+            }));
+          });
+        }).catch(function () { return undefined; });
       }).then(function () { return true; });
     }).then(function (ready) {
       // 新キャッシュに index.html が無いときは制御を引き継がない
@@ -137,6 +166,10 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
+  var isModel = sameOrigin && MODEL_ASSETS.some(function (asset) {
+    return new URL(asset, self.registration.scope).pathname === url.pathname;
+  });
+  var cacheName = isModel ? MODEL_CACHE : CACHE_NAME;
   function fetchAndCache() {
     // navigate モードのリクエストに cache 指定を付けると TypeError になるため、
     // HTML 再検証は正規キーへの通常リクエストで行う（キャッシュ消去後でも
@@ -147,7 +180,7 @@ self.addEventListener("fetch", function (event) {
     return fetchPromise.then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
-        return caches.open(CACHE_NAME).then(function (cache) {
+        return caches.open(cacheName).then(function (cache) {
           return cache.put(key, copy);
         }).then(function () { return res; }, function () { return res; });
       }
@@ -156,9 +189,10 @@ self.addEventListener("fetch", function (event) {
   }
 
   event.respondWith(
-    caches.open(CACHE_NAME).then(function (cache) { return cache.match(key); }).catch(function () { return undefined; }).then(function (cached) {
+    caches.open(cacheName).then(function (cache) { return cache.match(key); }).catch(function () { return undefined; }).then(function (cached) {
       if (cached) {
-        if (isHtml || isFontUrl(url)) {
+        // フォント本体（woff2）は不変なので再検証しない。CSSだけ再検証する
+        if (isHtml || url.hostname === "fonts.googleapis.com") {
           event.waitUntil(fetchAndCache().then(function () {}, function () {}));
         }
         return cached;
