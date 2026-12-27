@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v44）。 */
-var CACHE_NAME = "item-appraiser-pwa-v44";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v47）。 */
+var CACHE_NAME = "item-appraiser-pwa-v47";
 /* 3Dモデル専用キャッシュ（版なし）。更新で消えず、内容ハッシュ付き
    ファイル名のため古いモデルと混ざらない。不要分は activate で掃除する */
 var MODEL_CACHE = "item-appraiser-models";
@@ -34,13 +34,13 @@ var MODEL_ASSETS = [
   "./helmet-b8wpgtt4.glb",
   "./bow-65eamf4q.glb",
   "./ring-pfcsevrf.glb",
-  "./gem-v97f56q2.glb",
-  "./coin-qngh41t5.glb",
+  "./gem-ncpjm47x.glb",
+  "./coin-htzzy0xb.glb",
   "./necklace-c1x1jh22.glb",
-  "./staff-z15x49ct.glb",
+  "./staff-4nhhv7t5.glb",
   "./pocketwatch-28ssfk7e.glb",
-  "./crown-7dwe12e1.glb",
-  "./armor-ppw67tfb.glb",
+  "./crown-04krrvzc.glb",
+  "./armor-ky3jy082.glb",
   "./pot-68xcnkjb.glb",
   "./dish-1ge5fnxb.glb",
   "./lantern-4dztmyjz.glb",
@@ -59,11 +59,11 @@ var MODEL_ASSETS = [
   "./bag-994nasxm.glb",
   "./chair-7mfgzw8d.glb",
   "./cloth-6npnkdvs.glb",
-  "./farmtool-4sfrz9f3.glb",
+  "./farmtool-sz0scwgc.glb",
   "./herb-ja1nkcw9.glb",
-  "./lute-pxp87qkp.glb",
-  "./sculpture-q9qsf9ae.glb",
-  "./doll-cphfhsmx.glb"
+  "./lute-qxyjk9t0.glb",
+  "./sculpture-t6dgpxvh.glb",
+  "./doll-wrnrw6bf.glb"
 ];
 
 self.addEventListener("install", function (event) {
