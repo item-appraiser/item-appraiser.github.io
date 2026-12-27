@@ -12,8 +12,8 @@
    ・"./" と "./index.html"、クエリ付きURLは正規キーに寄せて二重管理しない。
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
-   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v47）。 */
-var CACHE_NAME = "item-appraiser-pwa-v47";
+   ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v50）。 */
+var CACHE_NAME = "item-appraiser-pwa-v50";
 /* 3Dモデル専用キャッシュ（版なし）。更新で消えず、内容ハッシュ付き
    ファイル名のため古いモデルと混ざらない。不要分は activate で掃除する */
 var MODEL_CACHE = "item-appraiser-models";
@@ -28,11 +28,11 @@ var CORE_ASSETS = [
    取得できたものは実行時キャッシュに残す（次回からオフラインでも表示）。
    未取得のままオフラインならゲーム側が手続き生成モデルで表示する。 */
 var MODEL_ASSETS = [
-  "./chalice-dnv57sps.glb",
+  "./chalice-w95cm4w4.glb",
   "./sword-f4knhpcv.glb",
-  "./shield-wv3xbbsa.glb",
+  "./shield-a5s814vk.glb",
   "./helmet-b8wpgtt4.glb",
-  "./bow-65eamf4q.glb",
+  "./bow-k6qxkz2k.glb",
   "./ring-pfcsevrf.glb",
   "./gem-ncpjm47x.glb",
   "./coin-htzzy0xb.glb",
@@ -41,29 +41,29 @@ var MODEL_ASSETS = [
   "./pocketwatch-28ssfk7e.glb",
   "./crown-04krrvzc.glb",
   "./armor-ky3jy082.glb",
-  "./pot-68xcnkjb.glb",
-  "./dish-1ge5fnxb.glb",
-  "./lantern-4dztmyjz.glb",
-  "./stove-7zacm806.glb",
+  "./pot-jkajwma7.glb",
+  "./dish-a0rd7am9.glb",
+  "./lantern-34hn7eea.glb",
+  "./stove-wseacew4.glb",
   "./icebox-n7gazean.glb",
-  "./magicpot-4f7fsqze.glb",
-  "./lamp-4yf38hqs.glb",
+  "./magicpot-e21h9adj.glb",
+  "./lamp-1c6fm1nn.glb",
   "./washboard-s7kp5647.glb",
   "./mirror-mpe3d1y5.glb",
-  "./hat-z42rqjmd.glb",
+  "./hat-wtb0rsz0.glb",
   "./autobroom-zcg7r27d.glb",
-  "./washer-ax63ahyy.glb",
-  "./painting-7m0fccbw.glb",
+  "./washer-2qdk4344.glb",
+  "./painting-wdbam7sj.glb",
   "./grimoire-5rdebhx0.glb",
   "./scroll-nwfkqxx5.glb",
-  "./bag-994nasxm.glb",
-  "./chair-7mfgzw8d.glb",
-  "./cloth-6npnkdvs.glb",
+  "./bag-x35hdkgz.glb",
+  "./chair-vgn53mfz.glb",
+  "./cloth-dqxrhzvn.glb",
   "./farmtool-sz0scwgc.glb",
-  "./herb-ja1nkcw9.glb",
-  "./lute-qxyjk9t0.glb",
-  "./sculpture-t6dgpxvh.glb",
-  "./doll-wrnrw6bf.glb"
+  "./herb-d0n9mktq.glb",
+  "./lute-ryb2g81j.glb",
+  "./sculpture-maxx7emc.glb",
+  "./doll-kwmys1sd.glb"
 ];
 
 self.addEventListener("install", function (event) {
