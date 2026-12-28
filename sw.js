@@ -13,7 +13,7 @@
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
    ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v50）。 */
-var CACHE_NAME = "item-appraiser-pwa-v67";
+var CACHE_NAME = "item-appraiser-pwa-v68";
 /* 3Dモデル専用キャッシュ（版なし）。更新で消えず、内容ハッシュ付き
    ファイル名のため古いモデルと混ざらない。不要分は activate で掃除する */
 var MODEL_CACHE = "item-appraiser-models";
