@@ -13,7 +13,7 @@
      未知のパス（末尾スラッシュ含む）は index.html に寄せない。
    ・opaque（中身を確認できない）応答はキャッシュしない（エラー応答の固定化防止）。
    ※ ゲームを更新したら CACHE_NAME のバージョンを上げること（例: item-appraiser-pwa-v50）。 */
-var CACHE_NAME = "item-appraiser-pwa-v57";
+var CACHE_NAME = "item-appraiser-pwa-v60";
 /* 3Dモデル専用キャッシュ（版なし）。更新で消えず、内容ハッシュ付き
    ファイル名のため古いモデルと混ざらない。不要分は activate で掃除する */
 var MODEL_CACHE = "item-appraiser-models";
@@ -28,42 +28,42 @@ var CORE_ASSETS = [
    取得できたものは実行時キャッシュに残す（次回からオフラインでも表示）。
    未取得のままオフラインならゲーム側が手続き生成モデルで表示する。 */
 var MODEL_ASSETS = [
-  "./armor-ky3jy082.glb",
-  "./autobroom-zcg7r27d.glb",
-  "./bag-x35hdkgz.glb",
-  "./bow-k6qxkz2k.glb",
-  "./chair-vgn53mfz.glb",
-  "./chalice-w95cm4w4.glb",
-  "./cloth-dqxrhzvn.glb",
-  "./coin-htzzy0xb.glb",
-  "./crown-04krrvzc.glb",
-  "./dish-a0rd7am9.glb",
-  "./doll-kwmys1sd.glb",
-  "./farmtool-sz0scwgc.glb",
-  "./gem-ncpjm47x.glb",
-  "./grimoire-5rdebhx0.glb",
-  "./hat-wtb0rsz0.glb",
-  "./helmet-b8wpgtt4.glb",
-  "./herb-d0n9mktq.glb",
-  "./icebox-n7gazean.glb",
-  "./lamp-1c6fm1nn.glb",
-  "./lantern-34hn7eea.glb",
-  "./lute-ryb2g81j.glb",
-  "./magicpot-e21h9adj.glb",
-  "./mirror-mpe3d1y5.glb",
-  "./necklace-c1x1jh22.glb",
-  "./painting-wdbam7sj.glb",
-  "./pocketwatch-28ssfk7e.glb",
-  "./pot-jkajwma7.glb",
-  "./ring-pfcsevrf.glb",
-  "./scroll-nwfkqxx5.glb",
-  "./sculpture-maxx7emc.glb",
-  "./shield-a5s814vk.glb",
-  "./staff-4nhhv7t5.glb",
-  "./stove-wseacew4.glb",
-  "./sword-f4knhpcv.glb",
-  "./washboard-s7kp5647.glb",
-  "./washer-2qdk4344.glb"
+  "./armor-111smcw7.glb",
+  "./autobroom-55jh8bfc.glb",
+  "./bag-cq95nnjx.glb",
+  "./bow-6zfjc8cn.glb",
+  "./chair-3yrrgy7r.glb",
+  "./chalice-6my5vjcy.glb",
+  "./cloth-784hgkz5.glb",
+  "./coin-gnfp06mz.glb",
+  "./crown-xswa4k1e.glb",
+  "./dish-5bjm1x8e.glb",
+  "./doll-4n1zd9f7.glb",
+  "./farmtool-aya0kkzb.glb",
+  "./gem-d3n2pbpz.glb",
+  "./grimoire-my2kr21k.glb",
+  "./hat-mwaetx1a.glb",
+  "./helmet-kz3w92q2.glb",
+  "./herb-yc865s18.glb",
+  "./icebox-8eh0yx75.glb",
+  "./lamp-7pjh2y11.glb",
+  "./lantern-ter4v078.glb",
+  "./lute-5c6vc3qp.glb",
+  "./magicpot-89b2j8t5.glb",
+  "./mirror-dj0fhgae.glb",
+  "./necklace-eypswbcd.glb",
+  "./painting-t7xb7g6d.glb",
+  "./pocketwatch-sdq2kgvq.glb",
+  "./pot-16b21m8y.glb",
+  "./ring-h3yqy5ej.glb",
+  "./scroll-ks27bhxp.glb",
+  "./sculpture-ekzea0z9.glb",
+  "./shield-tyahkqzc.glb",
+  "./staff-90c9vybx.glb",
+  "./stove-87qbxas8.glb",
+  "./sword-qexj0h05.glb",
+  "./washboard-0btc6tcw.glb",
+  "./washer-js6fd9tx.glb"
 ];
 
 self.addEventListener("install", function (event) {
